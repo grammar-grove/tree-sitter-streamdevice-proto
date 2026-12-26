@@ -1,0 +1,282 @@
+===
+System variables
+===
+
+Terminator = CR LF;
+ReplyTimeout = 2500;
+Separator = ',';
+extraInput = Ignore;
+
+---
+
+(source_file
+  (assignment
+    (variable_name)
+    (string
+      (ascii_name)
+      (ascii_name)))
+  (assignment
+    (variable_name)
+    (string
+      (number)))
+  (assignment
+    (variable_name)
+    (string
+      (quoted_literal)))
+  (assignment
+    (variable_name)
+    (keyword)))
+
+===
+Byte sequences
+===
+
+frame = 0x02 "ID" ',' 3, -1 017 ESC;
+
+---
+
+(source_file
+  (assignment
+    (variable_name)
+    (string
+      (number)
+      (quoted_literal)
+      (quoted_literal)
+      (number)
+      (number)
+      (number)
+      (ascii_name))))
+
+===
+Comments
+===
+
+# pump controller
+status { # one line per value
+  out "STAT?"; # ask
+}
+
+---
+
+(source_file
+  (comment)
+  (function
+    (function_name)
+    (comment)
+    (command
+      (command_name)
+      (string
+        (quoted_literal)))
+    (comment)))
+
+===
+Output and input with converters
+===
+
+readPressure {
+  out "PR%d?" ;
+  in "PR=%f %6.2E %-s %*i %#x";
+}
+
+---
+
+(source_file
+  (function
+    (function_name)
+    (command
+      (command_name)
+      (string
+        (quoted_literal
+          (format_converter))))
+    (command
+      (command_name)
+      (string
+        (quoted_literal
+          (format_converter)
+          (format_converter
+            width: (number)
+            precision: (number))
+          (format_converter
+            (format_flag))
+          (format_converter
+            (format_flag))
+          (format_converter
+            (format_flag)))))))
+
+===
+Character set, checksum and regular expression
+===
+
+frame {
+  in "%[^;];%0<crc16> %/([0-9]+) V/";
+}
+
+---
+
+(source_file
+  (function
+    (function_name)
+    (command
+      (command_name)
+      (string
+        (quoted_literal
+          (format_converter
+            (charset))
+          (format_converter
+            width: (number)
+            (checksum))
+          (format_converter
+            (regex_pattern)))))))
+
+===
+Redirection to another field
+===
+
+limits { in "%(HOPR)f %(\$1:MAX.VAL)f"; }
+
+---
+
+(source_file
+  (function
+    (function_name)
+    (command
+      (command_name)
+      (string
+        (quoted_literal
+          (format_converter
+            (format_inout
+              (record_name)))
+          (format_converter
+            (format_inout
+              (record_name
+                (variable_expansion
+                  (variable_name)))
+              (field_name))))))))
+
+===
+Enumerations
+===
+
+mode { in "%{Local|Front-panel|REM=4|other=?}"; }
+
+---
+
+(source_file
+  (function
+    (function_name)
+    (command
+      (command_name)
+      (string
+        (quoted_literal
+          (format_converter
+            (format_enum
+              (enum_specifier
+                (enum_constant))
+              (enum_specifier
+                (enum_constant))
+              (enum_specifier
+                (enum_constant)
+                (number))
+              (enum_specifier
+                (enum_constant)))))))))
+
+===
+User variables and protocol arguments
+===
+
+set {
+  out $prefix " $1 " ${suffix} $2;
+  out "CH\$1 \${prefix}";
+}
+
+---
+
+(source_file
+  (function
+    (function_name)
+    (command
+      (command_name)
+      (string
+        (variable
+          (variable_name))
+        (quoted_literal)
+        (variable
+          (variable_name))
+        (variable
+          (variable_name))))
+    (command
+      (command_name)
+      (string
+        (quoted_literal
+          (variable_expansion
+            (variable_name))
+          (variable_expansion
+            (variable_name)))))))
+
+===
+Exception handlers
+===
+
+set {
+  out "V %f";
+  @init { getValue; }
+  @mismatch { in "ERR"; out "CLR"; }
+}
+@replytimeout { out "*RST"; }
+
+---
+
+(source_file
+  (function
+    (function_name)
+    (command
+      (command_name)
+      (string
+        (quoted_literal
+          (format_converter))))
+    (handler
+      (handler_name)
+      (function_name))
+    (handler
+      (handler_name)
+      (command
+        (command_name)
+        (string
+          (quoted_literal)))
+      (command
+        (command_name)
+        (string
+          (quoted_literal)))))
+  (handler
+    (handler_name)
+    (command
+      (command_name)
+      (string
+        (quoted_literal)))))
+
+===
+Protocol references and bare commands
+===
+
+query {
+  connect 500;
+  checkStatus;
+  getValue("A");
+  disconnect
+}
+
+---
+
+(source_file
+  (function
+    (function_name)
+    (command
+      (command_name)
+      (string
+        (number)))
+    (function_name)
+    (command
+      (command_name)
+      (string
+        (quoted_literal)))
+    (function_name)))

@@ -1,0 +1,23 @@
+ReadTimeout = 500;
+# <- constant
+#           ^ operator
+#             ^ number
+
+# remark
+# <- comment
+
+ask {
+# <- function
+#   ^ punctuation.bracket
+  out "%(EGU)s\r" $1;
+# ^ function
+#     ^ string
+#      ^ punctuation.special
+#        ^ constant
+#             ^ string.escape
+#                 ^ operator
+  @init { ask; }
+# ^ operator
+#  ^ function
+#         ^ function
+}
